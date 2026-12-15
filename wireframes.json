@@ -1,0 +1,5 @@
+[
+  { "title": "New project", "description": "Start with a blank workspace.", "button": { "label": "Create" } },
+  { "title": "Add project", "description": "Add a project to this workspace.", "button": { "label": "Create", "leadingIcon": "plus" } },
+  { "title": "Another project", "description": "Keep your current project open.", "button": { "label": "Create" } }
+]

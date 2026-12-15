@@ -1,0 +1,39 @@
+{
+  "name": "@dvisign/relay-ui",
+  "version": "0.1.0",
+  "repository": { "type": "git", "url": "git+https://github.com/dvisign/design-system-poc.git" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" },
+  "files": ["dist", "tokens/*.tokens.json"],
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./theme.css": "./dist/theme.css",
+    "./tokens/*": "./tokens/*"
+  },
+  "type": "module",
+  "scripts": {
+    "tokens": "node tokens/build.mjs",
+    "dev": "npm run tokens && vite",
+    "build": "npm run tokens && tsc --noEmit && vite build --config vite.lib.ts && tsc -p tsconfig.lib.json",
+    "storybook": "npm run tokens && storybook dev -p 6006 --no-open",
+    "build-storybook": "npm run tokens && storybook build --disable-telemetry"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5",
+    "react": "19",
+    "react-dom": "19",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/react-vite": "^10.6.10",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "playwright-core": "1",
+    "storybook": "^10.6.10",
+    "typescript": "5.9",
+    "vite": "7"
+  }
+}

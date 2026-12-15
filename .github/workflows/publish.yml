@@ -1,0 +1,55 @@
+name: Publish Relay UI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@dvisign'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build-storybook
+      - name: Publish version to GitHub Packages
+        run: npm publish --access restricted
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify installed package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          cd "$RUNNER_TEMP"
+          mkdir relay-consumer && cd relay-consumer
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit "@dvisign/relay-ui@$version" react@19 react-dom@19
+          node --input-type=module <<'JS'
+          import { Button, DataTable, Icon } from '@dvisign/relay-ui'
+          import { createElement } from 'react'
+          import { renderToStaticMarkup } from 'react-dom/server'
+          import assert from 'node:assert/strict'
+          assert.ok(DataTable && Icon)
+          assert.doesNotMatch(renderToStaticMarkup(createElement(Button, { label: 'Create' })), /svg/)
+          assert.match(renderToStaticMarkup(createElement(Button, { label: 'Create', leadingIcon: 'plus' })), /svg/)
+          console.log(import.meta.resolve('@dvisign/relay-ui/theme.css'))
+          JS
+      - name: Verify private visibility
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          visibility=$(gh api users/dvisign/packages/npm/relay-ui --jq .visibility)
+          echo "Package visibility = $visibility"
+          test "$visibility" = private

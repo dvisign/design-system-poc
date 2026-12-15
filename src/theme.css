@@ -1,0 +1,32 @@
+/* Generated from tokens/*.tokens.json by npm run tokens */
+:root, [data-theme="light"] {
+  --relay-action: #3545cb;
+  --relay-neutral: #475569;
+  --relay-success: #087965;
+  --relay-danger: #c33745;
+  --relay-on-solid: #ffffff;
+  --relay-action-soft: #ebedff;
+  --relay-on-action-soft: #222d92;
+  --relay-surface: #ffffff;
+  --relay-text: #17213b;
+  --relay-border: #dce2ee;
+  --relay-header: #e9edf6;
+  --relay-subtle: #f5f7fb;
+  --relay-warning: #995600;
+}
+
+[data-theme="dark"] {
+  --relay-action: #a6afff;
+  --relay-neutral: #b8c5d8;
+  --relay-success: #63d9bc;
+  --relay-danger: #ff929c;
+  --relay-on-solid: #101524;
+  --relay-action-soft: #292f63;
+  --relay-on-action-soft: #dce0ff;
+  --relay-surface: #171d2c;
+  --relay-text: #f5f7fb;
+  --relay-border: #35415a;
+  --relay-header: #252f43;
+  --relay-subtle: #1e2536;
+  --relay-warning: #ffc475;
+}
