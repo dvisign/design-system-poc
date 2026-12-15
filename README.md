@@ -1,6 +1,6 @@
 # Relay UI
 
-React와 TypeScript로 만든 디자인 시스템 PoC입니다. 소스는 공개하고 npm 패키지는 GitHub Packages에 비공개로 게시합니다.
+React와 TypeScript로 만든 디자인 시스템 PoC입니다. 소스와 Storybook을 로컬에서 실행할 수 있습니다.
 
 ## 로컬 실행
 
@@ -44,4 +44,4 @@ React와 React DOM 18.2 또는 19를 사용합니다. Inter 폰트는 소비 앱
 
 ## 배포
 
-package.json과 잠금 파일의 버전을 올린 뒤 main에서 Publish Relay UI 워크플로를 수동 실행합니다. 빌드와 Storybook 생성 후 해당 버전을 게시하고 독립적인 소비 프로젝트에서 설치 및 렌더를 확인합니다. 이미 게시한 버전은 재사용하지 않습니다.
+공개 저장소에서는 게시 워크플로가 실행되지 않습니다. GitHub Packages에서 `--access restricted`만으로는 비공개 게시를 보장할 수 없습니다. 최초 게시 전에 연결 저장소와 패키지의 접근 범위를 확인하세요.

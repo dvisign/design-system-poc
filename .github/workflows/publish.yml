@@ -8,7 +8,8 @@ permissions:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # 공개 저장소에서 최초 게시하면 restricted 옵션으로도 공개될 수 있다.
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == true
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
