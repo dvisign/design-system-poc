@@ -44,4 +44,6 @@ React와 React DOM 18.2 또는 19를 사용합니다. Inter 폰트는 소비 앱
 
 ## 배포
 
-공개 저장소에서는 게시 워크플로가 실행되지 않습니다. GitHub Packages에서 `--access restricted`만으로는 비공개 게시를 보장할 수 없습니다. 최초 게시 전에 연결 저장소와 패키지의 접근 범위를 확인하세요.
+[GitHub Packages](https://github.com/dvisign/design-system-poc/pkgs/npm/relay-ui)에 공개 배포합니다.
+새 버전을 main에 반영한 뒤 Actions의 **Publish Relay UI**를 main에서 수동 실행합니다.
+이미 게시된 버전은 `verify_only`를 선택하면 재게시 없이 빌드, 설치, 렌더와 공개 상태를 검증할 수 있습니다.

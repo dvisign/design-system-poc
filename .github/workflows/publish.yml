@@ -1,6 +1,11 @@
 name: Publish Relay UI
 on:
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Verify the current version without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -8,8 +13,7 @@ permissions:
 
 jobs:
   release:
-    # 공개 저장소에서 최초 게시하면 restricted 옵션으로도 공개될 수 있다.
-    if: github.ref == 'refs/heads/main' && github.event.repository.private == true
+    if: github.ref == 'refs/heads/main' && github.repository == 'dvisign/design-system-poc' && github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -25,7 +29,8 @@ jobs:
       - run: npm run build
       - run: npm run build-storybook
       - name: Publish version to GitHub Packages
-        run: npm publish --access restricted
+        if: ${{ !inputs.verify_only }}
+        run: npm publish --access public --registry=https://npm.pkg.github.com
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify installed package
@@ -47,10 +52,10 @@ jobs:
           assert.match(renderToStaticMarkup(createElement(Button, { label: 'Create', leadingIcon: 'plus' })), /svg/)
           console.log(import.meta.resolve('@dvisign/relay-ui/theme.css'))
           JS
-      - name: Verify private visibility
+      - name: Verify public visibility
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           visibility=$(gh api users/dvisign/packages/npm/relay-ui --jq .visibility)
           echo "Package visibility = $visibility"
-          test "$visibility" = private
+          test "$visibility" = public
