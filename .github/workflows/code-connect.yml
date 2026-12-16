@@ -1,0 +1,77 @@
+name: Relay UI Code Connect
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'code-connect/**/*.figma.ts'
+      - 'figma.config.json'
+      - '.github/workflows/code-connect.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish validated mappings to Figma
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-code-connect-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    if: github.repository == 'dvisign/design-system-poc' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install standalone Figma CLI
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund @figma/code-connect@2.2.0
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Validate React mappings
+        run: |
+          figma connect parse --exit-on-unreadable-files --outFile "$RUNNER_TEMP/mappings.json"
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import assert from 'node:assert/strict'
+          const docs = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/mappings.json', 'utf8'))
+          assert(docs.some(d => d.component === 'Button' && d.figmaNode.endsWith('?node-id=19-128')), 'Missing Button mapping')
+          for (const doc of docs) {
+            assert.equal(doc.label, 'React')
+            assert(doc.figmaNode.startsWith('https://www.figma.com/design/rrICI0vvl7U9BK1t04R9yY/'))
+            assert(doc.template?.trim(), 'Empty template')
+            console.log(doc.component, doc.label, doc.figmaNode)
+          }
+          JS
+      - name: Check publication credentials
+        id: auth
+        if: github.event_name == 'push' || inputs.publish
+        env:
+          HAS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN != '' }}
+        run: |
+          if [[ "$HAS_TOKEN" == true ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::FIGMA_ACCESS_TOKEN is missing. Validated only."
+            echo "Validated only. No Figma upload without FIGMA_ACCESS_TOKEN." >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+          fi
+      - name: Publish mappings to Figma
+        if: steps.auth.outputs.ready == 'true'
+        shell: bash
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+        run: |
+          # A UI mapping conflict can return exit code zero without publishing.
+          figma connect publish --exit-on-unreadable-files 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          grep -Fq 'Successfully uploaded to Figma' "$RUNNER_TEMP/publish.log"
+          if grep -Fq 'Re-run with --force' "$RUNNER_TEMP/publish.log"; then exit 1; fi
