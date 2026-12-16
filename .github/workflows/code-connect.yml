@@ -44,7 +44,16 @@ jobs:
           import { readFileSync } from 'node:fs'
           import assert from 'node:assert/strict'
           const docs = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/mappings.json', 'utf8'))
-          assert(docs.some(d => d.component === 'Button' && d.figmaNode.endsWith('?node-id=19-128')), 'Missing Button mapping')
+          const expected = {
+            Button: '19-128', Input: '45-59', Textarea: '45-114',
+            Select: '45-185', Checkbox: '45-238', Radio: '45-287',
+          }
+          for (const [name, node] of Object.entries(expected)) {
+            const matches = docs.filter(d => d.component === name)
+            assert.equal(matches.length, 1, 'Expected one mapping for ' + name)
+            assert(matches[0].figmaNode.endsWith('?node-id=' + node), 'Unexpected Figma target for ' + name)
+            assert.equal(matches[0].source, 'src/' + name + '/index.tsx')
+          }
           for (const doc of docs) {
             assert.equal(doc.label, 'React')
             assert(doc.figmaNode.startsWith('https://www.figma.com/design/rrICI0vvl7U9BK1t04R9yY/'))
