@@ -1,0 +1,50 @@
+.relay-field, .relay-choice {
+  color: var(--relay-text);
+  font: 400 14px/20px Inter, sans-serif;
+}
+.relay-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.relay-field label { font-weight: 600; }
+.relay-field [role="alert"] { color: var(--relay-danger); font-size: 12px; line-height: 16px; }
+.relay-field :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--relay-neutral);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--relay-surface);
+  color: var(--relay-text);
+}
+.relay-field textarea { resize: vertical; min-height: 96px; }
+.relay-field ::placeholder { opacity: 1; color: var(--relay-neutral); }
+.relay-field select:has(option[data-placeholder]:checked) { color: var(--relay-neutral); }
+.relay-field option { color: var(--relay-text); background: var(--relay-surface); }
+.relay-field :is(input, textarea, select):focus {
+  outline: 2px solid var(--relay-action); outline-offset: -2px;
+}
+.relay-field [aria-invalid="true"] { border-color: var(--relay-danger); }
+.relay-field :disabled { background: var(--relay-subtle); cursor: not-allowed; }
+.relay-field:has(:disabled), .relay-choice:has(:disabled) { opacity: .48; }
+.relay-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.relay-choice:has(:disabled) { cursor: not-allowed; }
+.relay-choice input {
+  appearance: none; margin: 0; width: 18px; height: 18px; flex: none; cursor: inherit;
+  border: 1px solid var(--relay-neutral); border-radius: 4px; background: var(--relay-surface);
+  display: grid; place-items: center;
+}
+.relay-choice input[type="radio"] { border-radius: 50%; }
+.relay-choice input:checked { background: var(--relay-action); border-color: var(--relay-action); }
+.relay-choice input:checked::after { content: ""; }
+.relay-choice input[type="radio"]:checked::after {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--relay-on-solid);
+}
+.relay-choice input[type="checkbox"]:checked::after {
+  width: 4px; height: 9px; border: solid var(--relay-on-solid); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.relay-choice input:focus-visible { outline: 2px solid var(--relay-action); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .relay-choice input { appearance: auto; }
+  .relay-choice input:checked::after { content: none; }
+}

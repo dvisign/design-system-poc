@@ -43,11 +43,15 @@ jobs:
           npm init -y >/dev/null
           npm install --ignore-scripts --no-audit "@dvisign/relay-ui@$version" react@19 react-dom@19
           node --input-type=module <<'JS'
-          import { Button, DataTable, Icon } from '@dvisign/relay-ui'
+          import { Button, DataTable, Icon, Input, Textarea, Select, Checkbox, Radio } from '@dvisign/relay-ui'
           import { createElement } from 'react'
           import { renderToStaticMarkup } from 'react-dom/server'
           import assert from 'node:assert/strict'
           assert.ok(DataTable && Icon)
+          for (const Control of [Input, Textarea, Select, Checkbox, Radio]) {
+            const props = Control === Select ? { label: 'Priority', options: [] } : { label: 'Priority' }
+            assert.match(renderToStaticMarkup(createElement(Control, props)), /Priority/)
+          }
           assert.doesNotMatch(renderToStaticMarkup(createElement(Button, { label: 'Create' })), /svg/)
           assert.match(renderToStaticMarkup(createElement(Button, { label: 'Create', leadingIcon: 'plus' })), /svg/)
           console.log(import.meta.resolve('@dvisign/relay-ui/theme.css'))
