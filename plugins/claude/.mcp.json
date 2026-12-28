@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "relay": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"] },
+    "figma": { "type": "http", "url": "https://mcp.figma.com/mcp" }
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay Design Kit · 연결 상태</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7fa;--card:white;--fg:#192239;--sub:#566378;--line:#dde3ed;--accent:#364bd0;--good:#08714f;--warn:#9b5104;--tint:#eef2ff}
+@media(prefers-color-scheme:dark){:root{--bg:#101319;--card:#191e27;--fg:#f5f7ff;--sub:#aebace;--line:#303947;--accent:#b4beff;--good:#65dbbd;--warn:#ffc175;--tint:#272f4c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:clamp(16px,4vw,38px)}header,article,.brand{display:flex;align-items:center;gap:12px}header{justify-content:space-between}.brand{font-size:16px;font-weight:700}
+svg{background:#384ad4;border-radius:10px;width:34px;height:34px;padding:6px}button{color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;font:inherit;padding:8px 14px;cursor:pointer}button:disabled{color:var(--sub);cursor:wait}
+h1{font-size:27px;margin:34px 0 6px;letter-spacing:-1px}p{margin:0;color:var(--sub);overflow-wrap:anywhere}section{margin:24px 0 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 22px}article{padding:22px 0;justify-content:space-between}article+article{border-top:1px solid var(--line)}b{font-size:16px}article p{margin-top:5px}span{white-space:nowrap;background:var(--bg);border-radius:20px;padding:5px 12px;color:var(--sub);font-weight:600;font-size:13px}
+[data-state=ok]{color:var(--good)}[data-state=warn]{color:var(--warn)}aside{margin-top:24px;background:var(--tint);border-radius:12px;padding:16px 20px;color:var(--accent)}aside p{margin-top:6px}
+@media(max-width:460px){article{align-items:flex-start;flex-direction:column;gap:8px}h1{font-size:23px}.brand{font-size:14px}section{padding:0 16px}button{font-size:12px;padding:7px}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round"><path d="M4 20V4h9a5 5 0 0 1 0 10H9l10 7"/></svg>Relay Design Kit</div><button id="refresh">다시 확인</button></header>
+<h1>디자인시스템 연결 상태</h1><p id="status" role="status">Codex에 연결된 계정으로 원본 접근 권한을 확인합니다.</p>
+<section>
+<article><div><b>Figma MCP</b><p id="figma">Relay UI 라이브러리</p></div><span id="figmaBadge">확인 중</span></article>
+<article><div><b>GitHub</b><p id="github">dvisign/design-system-poc · main</p></div><span id="githubBadge">확인 중</span></article>
+<article><div><b>Code Connect</b><p id="cc">GitHub Actions에서 게시한 매핑을 대조합니다.</p></div><span id="ccBadge">대기 중</span></article>
+</section>
+<aside><strong>시안 대상은 작업할 때 지정하세요</strong><p>예시 · 프로젝트 123456에 첨부한 와이어프레임을 Relay UI로 그려줘.</p></aside>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const send=msg=>window.parent.postMessage({jsonrpc:'2.0',...msg},'*')
+const waiting=new Map()
+let seq=0
+function rpc(method,params){
+ return new Promise((resolve,reject)=>{
+  const id=++seq
+  const timer=setTimeout(()=>{waiting.delete(id);reject(Error('응답 시간이 초과됐습니다. 다시 확인하세요.'))},55000)
+  waiting.set(id,{resolve,reject,timer});send({id,method,params})
+ })
+}
+window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.data?.jsonrpc!=='2.0'||e.data.method)return
+ const task=waiting.get(e.data.id)
+ if(!task)return
+ clearTimeout(task.timer);waiting.delete(e.data.id)
+ if(e.data.error)task.reject(Error(e.data.error.message));else task.resolve(e.data.result)
+})
+async function tool(name){
+ const r=await rpc('tools/call',{name,arguments:{}})
+ if(r.isError)throw Error(r.content?.[0]?.text||'연결을 확인하세요.')
+ return r.structuredContent
+}
+function row(id,badge,message,state=''){
+ el(id+'Badge').textContent=badge;el(id+'Badge').dataset.state=state;el(id).textContent=message
+}
+let initialized=false
+async function check(){
+ el('refresh').disabled=true
+ el('status').textContent='Codex에 연결된 계정으로 원본 접근 권한을 확인합니다.'
+ row('figma','확인 중','Relay UI 라이브러리')
+ row('github','확인 중','dvisign/design-system-poc · main')
+ row('cc','대기 중','연결 확인 후 자동으로 조회합니다.')
+ try{
+  if(!initialized){
+   await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'relay-design',version:'0.8.0'},appCapabilities:{}})
+   send({method:'ui/notifications/initialized',params:{}});initialized=true
+  }
+  const r=await tool('relay_verify')
+  for(const key of ['figma','github'])row(key,r[key].ok?'연결됨':'확인 필요',r[key].message,r[key].ok?'ok':'warn')
+  if(!r.ready){el('status').textContent='Codex에서 표시된 연결을 확인한 뒤 다시 시도하세요.';return}
+  el('status').textContent='원본 접근을 확인했습니다. 지금 시안 작업을 시작할 수 있습니다.'
+  row('cc','확인 중','저장소와 Figma 게시 내역을 대조하고 있습니다.')
+  try{
+   const result=await tool('relay_mapping_status')
+   row('cc',result.verified?'일치':'확인 필요',result.message.replace(/^Code Connect · /,'')+' · 게시 관리: GitHub Actions',result.verified?'ok':'warn')
+  }catch(e){row('cc','조회 실패',e.message,'warn')}
+ }catch(e){
+  el('status').textContent=e.message
+  for(const key of ['figma','github'])row(key,'조회 실패','Codex 연결을 다시 확인하세요.','warn')
+ }finally{el('refresh').disabled=false}
+}
+el('refresh').onclick=check
+check()
+</script></html>

@@ -4,3 +4,4 @@ dist/
 storybook-static/
 *.tgz
 *.log
+plugins/out/

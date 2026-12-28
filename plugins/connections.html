@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay Design Kit · 연결</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#192338;font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;--panel:white;--line:#dce1e8;--muted:#5b677a;--brand:#3545cb;--tint:#eff1ff;--good:#09735e;--bad:#b62938}
+main{max-width:810px;margin:auto;padding:32px 26px}header,section>div,footer,nav,.name{display:flex;align-items:center;gap:10px}nav,footer{justify-content:space-between}nav{margin-bottom:32px}.name{font-weight:700;letter-spacing:-.25px;font-size:16px}
+svg{width:24px;height:24px;flex:none}.mark{background:#3545cb;color:white;border-radius:10px;width:34px;height:34px;padding:6px}
+h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-1px}h2{font-size:17px}p,small{color:var(--muted)}p{margin:5px 0 22px}section{padding:22px 24px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:16px}header{margin-bottom:18px}header small{margin-left:auto;overflow-wrap:anywhere;text-align:right}
+label{display:block;flex:1;font-size:13px;font-weight:600;min-width:0}label+label{margin:0}input,select,button{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:9px;font:inherit}input,select{display:block;width:100%;height:42px;padding:0 11px;font-weight:400;font-size:14px;margin-top:7px}input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}section>div{gap:16px;margin-bottom:16px}section>div:last-child{margin-bottom:0}
+button{cursor:pointer;font-weight:600;font-size:13px;padding:8px 13px}button:hover{border-color:var(--brand)}button:disabled{opacity:.55;cursor:wait}#save{background:#3545cb;border:0;color:white;padding:13px 24px;white-space:nowrap;font-size:14px}button#sample{background:var(--tint);color:var(--brand);border:none}#status{font-size:13px;overflow-wrap:anywhere;color:var(--muted)}#status[data-kind=ok]{color:var(--good)}#status[data-kind=error]{color:var(--bad)}footer{gap:18px;margin:22px 0 18px}.hint{font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:570px){main{padding:20px 14px}nav{margin-bottom:22px}section{padding:17px}section>div,footer{flex-direction:column;align-items:stretch}nav button{font-size:12px;padding:7px}.name{font-size:14px}.mark{width:28px;height:28px}h1{font-size:24px}header small{max-width:55%}}
+@media(prefers-color-scheme:dark){body{background:#10131a;color:#f3f5fb;--panel:#1b202b;--line:#363e50;--muted:#b2bdd1;--tint:#292f63;--brand:#b2bcff;--good:#6addbf;--bad:#ff9797}input,select{background:#121720;color-scheme:dark}}
+[hidden]{display:none!important}.lookup{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+section .lookup:empty{display:none}#more{margin-top:8px}select{min-width:0;text-overflow:ellipsis}
+.tokenRow{align-items:end;gap:8px}.tokenRow button{height:42px}#cc{margin:8px 0 14px;overflow-wrap:anywhere}
+</style>
+<main>
+<nav><div class="name"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M4 20V4h9a5 5 0 0 1 0 10H9l10 7"/></svg>Relay Design Kit</div>
+<button id="refresh">연결 새로고침</button></nav>
+<h1>디자인시스템 초기 설정</h1><p>한 번 연결하면 다음 작업부터는 프롬프트에 시안 대상 프로젝트 ID만 지정하면 됩니다.</p>
+<form>
+<section><header><svg viewBox="0 0 24 24"><path fill="#F24E1E" d="M12 0H8a4 4 0 0 0 0 8h4z"/><path fill="#FF7262" d="M12 0h4a4 4 0 0 1 0 8h-4z"/><path fill="#A259FF" d="M12 8H8a4 4 0 0 0 0 8h4z"/><circle fill="#1ABCFE" cx="16" cy="12" r="4"/><path fill="#0ACF83" d="M12 16H8a4 4 0 1 0 4 4z"/></svg><h2>Figma</h2><small id="account">계정 선택 전</small></header>
+<div><label>연결 계정<select id="figma" required><option value="">연결 선택</option></select></label>
+<label>팀<select id="team" required><option value="">계정을 먼저 선택하세요</option></select></label></div>
+<div class="tokenRow"><label>Figma 개인 액세스 토큰<input type="password" id="token" autocomplete="off" spellcheck="false" maxlength="180" placeholder="원본 프로젝트 목록을 불러올 때 입력"></label><button type="button" id="browse">원본 목록 불러오기</button></div>
+<p class="hint">필요한 읽기 권한은 current_user:read와 folders:read입니다. 입력한 토큰은 저장하지 않습니다.</p>
+<div><label>디자인시스템 원본 프로젝트<select id="project"><option value="">팀을 먼저 선택하세요</option></select></label>
+<label>라이브러리 파일<select id="file"><option value="">프로젝트를 먼저 선택하세요</option></select></label></div>
+<label>라이브러리 원본 링크<input type="url" id="library" placeholder="파일 선택 또는 Figma 링크 직접 입력" required></label>
+<small class="lookup" id="folderNote" role="status"></small></section>
+<section><header><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.08c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.69.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.58 10.58 0 0 1 5.52 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.11 2.91a4.25 4.25 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 1"/></svg><h2>GitHub</h2><small id="login">계정 조회 중</small></header>
+<div style="flex-direction:row;align-items:center;gap:8px"><input aria-label="저장소 이름 검색" id="query" type="search" maxlength="120" style="margin:0;min-width:0;flex:1" placeholder="저장소 이름 검색"><button type="button" id="search">검색</button></div>
+<div><label style="flex:2">저장소<select id="repo"><option value="">저장소 선택</option></select></label><label>브랜치<input id="branch" placeholder="기본 브랜치"></label></div>
+<label id="manual" hidden>저장소 직접 입력<input id="repository" placeholder="owner/repository"></label>
+<button type="button" id="more" hidden>저장소 더 보기</button>
+<small class="lookup" id="repoNote" role="status"></small></section>
+<button type="button" id="sample">Relay UI 예시 채우기</button>
+<footer><div id="status" role="status">연결을 불러오는 중입니다.</div><button type="button" id="save">연결 확인 후 저장</button></footer>
+<p class="hint">여기서 고른 파일은 디자인시스템 원본입니다. 시안을 만들 대상 프로젝트는 작업할 때 지정하세요.</p>
+</form>
+<section id="mapping" hidden><h2>Code Connect</h2><p id="cc"></p>
+<button type="button" id="check">저장된 연결의 매핑 확인</button></section></main>
+<script>
+const el=id=>document.getElementById(id),form=document.querySelector('form')
+const waiting=new Map()
+let seq=0, account, git, saved={}
+function send(message){window.parent.postMessage({jsonrpc:'2.0',...message},'*')}
+function rpc(method,params){
+ return new Promise((resolve,reject)=>{
+  const id=++seq
+  const timer=setTimeout(()=>{waiting.delete(id);reject(Error('응답이 지연됩니다. 새로고침해 주세요.'))},55000)
+  waiting.set(id,{resolve,reject,timer});send({id,method,params})
+ })
+}
+window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.data?.jsonrpc!=='2.0')return
+ const task=waiting.get(e.data.id)
+ if(!task||e.data.method)return
+ clearTimeout(task.timer);waiting.delete(e.data.id)
+ if(e.data.error)task.reject(Error(e.data.error.message));else task.resolve(e.data.result)
+})
+async function tool(name,args={}){
+ const r=await rpc('tools/call',{name,arguments:args})
+ if(r.isError)throw Error(r.content?.[0]?.text||'접근 권한을 확인하세요.')
+ return r.structuredContent||JSON.parse(r.content[0].text)
+}
+function note(text,kind=''){el('status').textContent=text;el('status').dataset.kind=kind}
+async function busy(message,work){
+ const fields=document.querySelectorAll('button,input,select')
+ fields.forEach(e=>e.disabled=true);note(message)
+ try{await work()}catch(e){note(e.message,'error')}
+ finally{fields.forEach(e=>e.disabled=false);el('save').disabled=!account||!git}
+}
+let next='',query='',repos=new Map(),paths=new Map()
+function showRepos(page,selected){
+ for(const row of page?.items||[])repos.set(row.name,row.branch)
+ next=page?.next||''
+ const picker=el('repo')
+ picker.replaceChildren(new Option('저장소 선택',''))
+ for(const name of [...repos.keys()].sort())picker.add(new Option(name,name))
+ if(selected&&!repos.has(selected))picker.add(new Option(selected,selected))
+ picker.add(new Option('직접 입력','manual'))
+ picker.value=selected||(repos.size?'':'manual')
+ el('manual').hidden=picker.value!=='manual'
+ el('more').hidden=!next
+ el('repoNote').textContent=next?repos.size+'개 표시 중 · 목록에 없으면 더 보기 또는 직접 입력을 사용하세요.':''
+}
+el('repo').onchange=()=>{
+ const value=el('repo').value
+ el('manual').hidden=value!=='manual'
+ el('repository').value=value==='manual'?'':value
+ el('branch').value=repos.get(value)||''
+}
+function findRepos(more){
+ if(!git){note('GitHub 연결을 확인하세요.','error');return}
+ return busy('저장소 목록을 불러오는 중입니다.',async()=>{
+  const term=more?query:el('query').value.trim()
+  const data=await tool('relay_repositories',{login:el('login').textContent,offset:more?next:'0',query:term})
+  if(!more){repos.clear();query=term;el('repository').value='';el('branch').value=''}
+  const manual=more&&!el('manual').hidden
+  showRepos(data,manual?'':el('repository').value)
+  if(manual){el('repo').value='manual';el('manual').hidden=false}
+  note(repos.size?repos.size+'개 저장소에서 선택하세요.':'검색 결과가 없습니다. 다른 이름으로 검색하거나 직접 입력하세요.')
+ })
+}
+el('search').onclick=()=>findRepos(false)
+el('more').onclick=()=>findRepos(true)
+el('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.isComposing)findRepos(false)}}
+let box=''
+function clearToken(){box='';el('token').value=''}
+async function encryptToken(){
+ if(!window.crypto?.subtle)throw Error('이 환경에서는 토큰을 암호화할 수 없습니다. 원본 링크를 입력하세요.')
+ const key=await crypto.subtle.importKey('jwk',account.publicKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt'])
+ const value=new TextEncoder().encode(el('token').value.trim())
+ el('token').value=''
+ if(!value.length||value.length>180)throw Error('개인 토큰을 확인하세요.')
+ try{return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},key,value))))}
+ finally{value.fill(0)}
+}
+el('token').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('browse').click()}}
+el('token').oninput=()=>{box=''}
+el('browse').onclick=()=>busy('원본 목록을 불러오는 중입니다.',async()=>{
+ if(!account||!el('team').value)throw Error('Figma 계정과 팀을 먼저 선택하세요.')
+ if(el('token').value.trim())box=await encryptToken()
+ if(!box&&!account.hasToken)throw Error('Figma 개인 액세스 토큰을 입력하세요.')
+ await browse()
+ note(el('folderNote').textContent||'디자인시스템 원본 프로젝트와 파일을 선택하세요.')
+})
+function resetFolders(){
+ paths.clear()
+ el('project').replaceChildren(new Option('프로젝트 선택',''))
+ el('file').replaceChildren(new Option('프로젝트를 먼저 선택하세요',''))
+ el('folderNote').textContent=''
+}
+async function browse(folder=''){
+ const team=el('team').value
+ if(!folder)resetFolders()
+ if(!account||!team)return
+ el('file').replaceChildren(new Option('파일 선택',''))
+ el('folderNote').textContent='목록을 불러오는 중입니다.'
+ try{
+  const data=await tool('relay_folders',{figma:el('figma').value,user:account.id,team,folder,box})
+  for(const item of data.folders){
+   if(paths.has(item.id))continue
+   const path=(folder?paths.get(folder)+' / ':'')+item.name
+   paths.set(item.id,path)
+   el('project').add(new Option(path,item.id))
+  }
+  for(const file of data.files)el('file').add(new Option(file.name,file.key))
+  el('folderNote').textContent=folder&&data.folders.length?'프로젝트 목록에서 하위 폴더도 선택할 수 있습니다.':
+   data.files.length||data.folders.length?'':'표시할 항목이 없습니다. 링크로 직접 연결할 수 있습니다.'
+ }catch(error){el('folderNote').textContent=error.message}
+}
+el('team').onchange=()=>{el('library').value='';resetFolders();if(box||account?.hasToken)busy('프로젝트 조회 중',async()=>{await browse();note('원본 파일을 선택하세요.')})}
+el('project').onchange=()=>{el('library').value='';busy('파일 조회 중',async()=>{await browse(el('project').value);note('파일을 선택하거나 링크를 입력하세요.')})}
+el('file').onchange=()=>{el('library').value=el('file').value?'https://www.figma.com/design/'+el('file').value:''}
+el('library').oninput=()=>{el('file').value='';el('project').value=''}
+async function identify(){
+ resetFolders()
+ account=null;el('team').replaceChildren(new Option('팀 선택',''));el('account').textContent='계정 선택 전'
+ if(!el('figma').value){note('Figma 연결을 선택하세요.');return}
+ account=await tool('relay_identity',{figma:el('figma').value})
+ el('account').textContent=account.name
+ for(const t of account.teams)el('team').add(new Option(t.name,t.id))
+ if(account.teams.length===1)el('team').selectedIndex=1
+ else if(account.teams.some(t=>t.id===saved.team))el('team').value=saved.team
+ if(el('team').value===saved.team && saved.libraryFolder && el('library').value===saved.libraryUrl){
+  const f=saved.libraryFolder,key=new URL(saved.libraryUrl).pathname.split('/')[2]
+  paths.set(f.id,f.name)
+  el('project').add(new Option(f.name,f.id,true,true))
+  el('file').add(new Option(f.file,key,true,true))
+  el('folderNote').textContent='저장한 원본입니다. 다른 프로젝트를 선택할 때만 목록을 다시 불러오세요.'
+ }else if(el('team').value&&account.hasToken)await browse()
+ note(git?'두 원본에 대한 읽기 권한을 확인한 뒤 저장합니다.':'gh auth login을 실행한 뒤 새로고침하세요.')
+}
+async function load(){
+ clearToken()
+ account=null;git=null
+ saved=await tool('relay_preferences')
+ showMapping(saved.repository,saved.branch)
+ el('library').value=saved.libraryUrl;el('repository').value=saved.repository;el('branch').value=saved.branch
+ const list=await tool('relay_accounts')
+ git=list.github[0];el('login').textContent=list.login||'GitHub 로그인 필요'
+ repos.clear();query='';el('query').value=''
+ showRepos(list.repos,saved.repository)
+ if(list.repoError)el('repoNote').textContent=list.repoError
+ el('figma').replaceChildren(new Option('연결 선택',''))
+ for(const item of list.figma)el('figma').add(new Option(item.name+(item.write?'':' · 읽기 전용'),item.id))
+ const id=saved.figmaConnection
+ if(list.figma.some(f=>f.id===id))el('figma').value=id
+ await identify()
+ if(!list.figma.length)note('Claude에서 /relay-ui:setup을 실행하세요. 이 폼은 별도 Relay OAuth가 필요합니다.','error')
+}
+el('figma').onchange=()=>{clearToken();el('library').value='';busy('Figma 계정과 팀을 확인 중입니다.',identify)}
+el('refresh').onclick=()=>busy('계정을 다시 확인합니다.',load)
+form.oninput=()=>note('변경사항을 저장해 주세요.')
+el('sample').onclick=()=>{
+ el('file').value='';el('project').value=''
+ el('library').value='https://www.figma.com/design/rrICI0vvl7U9BK1t04R9yY/Relay-UI'
+ el('repository').value='dvisign/design-system-poc';el('branch').value='main'
+ showRepos({next},el('repository').value)
+ note('예시를 채웠습니다. 개인 Figma 연결과 팀을 확인하세요.')
+}
+function showMapping(repo,branch){
+ el('mapping').hidden=!repo
+ el('cc').textContent=repo+' · '+branch+' · 매핑 게시는 GitHub Actions에서 관리합니다.'
+}
+el('check').onclick=()=>busy('저장된 연결의 게시 상태 확인 중',async()=>{
+ const result=await tool('relay_mapping_status')
+ el('cc').textContent=result.message
+ note('조회 완료 · 연결 설정은 변경되지 않았습니다.')
+})
+form.onsubmit=e=>e.preventDefault()
+el('save').onclick=()=>{
+ if(!form.reportValidity())return
+ if(!account||!git)return
+ if(!el('repository').value.trim()){note('GitHub 저장소를 선택하세요.','error');return}
+ busy('Figma 원본과 GitHub 브랜치를 확인하고 있습니다.',async()=>{
+  if(el('token').value.trim())throw Error('먼저 원본 목록 불러오기를 누르세요.')
+  const fields=Object.fromEntries(['figma','team','library','repository','branch'].map(k=>[k,el(k).value.trim()]))
+  const folder=el('file').value?el('project').value:''
+  const source={folder,folderName:paths.get(folder)||'',fileName:folder?el('file').selectedOptions[0].text:''}
+  const r=await tool('relay_connect',{...fields,...source,user:account.id,git,login:el('login').textContent})
+  clearToken();showMapping(r.repository,r.branch)
+  saved.team=r.team;el('branch').value=r.branch;el('repository').value=r.repository
+  note('연결 저장 완료 · '+r.package+' '+r.version+' · '+r.branch,'ok')
+ })
+}
+busy('Relay에서 연결 정보를 읽는 중입니다.',async()=>{
+ await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'relay-design',version:'0.7.0'},appCapabilities:{}})
+ send({method:'ui/notifications/initialized',params:{}})
+ await load()
+})
+</script></html>

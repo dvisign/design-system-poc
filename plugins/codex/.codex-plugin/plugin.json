@@ -1,0 +1,22 @@
+{
+  "name": "dvisign-relay-design",
+  "version": "0.11.0",
+  "author": {
+    "name": "dvisign"
+  },
+  "description": "Relay UI 디자인시스템 조회와 Figma 시안 검증",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Relay Design Kit",
+    "shortDescription": "Relay UI 컴포넌트 조회와 Figma 시안 제작",
+    "longDescription": "기존 Figma와 GitHub 계정으로 원본 접근을 자동 확인하고 Relay UI의 속성과 토큰을 조회하고 이미지나 HTML로 편집 가능한 Figma 시안을 제작합니다.",
+    "developerName": "dvisign",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "onboardingSkill": "./skills/setup/SKILL.md",
+  "mcpServers": "./.mcp.json"
+}

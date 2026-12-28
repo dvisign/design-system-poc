@@ -13,6 +13,8 @@
   },
   "type": "module",
   "scripts": {
+    "plugins:build": "node plugins/build.mjs",
+    "plugins:check": "npm run plugins:build && node plugins/check.mjs",
     "tokens": "node tokens/build.mjs",
     "dev": "npm run tokens && vite",
     "build": "npm run tokens && tsc --noEmit && vite build --config vite.lib.ts && tsc -p tsconfig.lib.json",
