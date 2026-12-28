@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects — Wireframe</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #252525; background: white; font: 16px/1.4 Arial, sans-serif; }
+    main { max-width: 880px; margin: auto; padding: 40px clamp(16px, 5vw, 48px); }
+    header { display: flex; justify-content: flex-end; gap: 16px; margin-bottom: 24px; }
+    button { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; height: 44px;
+      border: 1px solid #777; border-radius: 6px; background: white; font: inherit; color: inherit; }
+    .table-wrap { overflow-x: auto; border: 1px solid #aaa; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th, td { padding: 0 24px; height: 55px; }
+    th { height: 50px; background: #eee; }
+    td { border-top: 1px solid #ccc; }
+    @media (max-width: 420px) { button { padding: 0 12px; } header { gap: 10px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <button type="button">Refresh</button>
+      <button type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        New project
+      </button>
+    </header>
+    <div class="table-wrap">
+      <table aria-label="Projects">
+        <thead>
+          <tr><th>Project</th><th>Owner</th><th>Status</th><th>Updated</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Atlas Mobile</td><td>Avery Lee</td><td>Active</td><td>Dec 15</td></tr>
+          <tr><td>Field Notes</td><td>Jules Kim</td><td>Review</td><td>Dec 09</td></tr>
+          <tr><td>Orbit Studio</td><td>Eli Park</td><td>Draft</td><td>Dec 12</td></tr>
+          <tr><td>Relay Cloud</td><td>Sam Chen</td><td>Active</td><td>Dec 04</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
